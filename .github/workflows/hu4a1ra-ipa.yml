@@ -1,0 +1,71 @@
+name: Make hu4a1ra IPA
+
+on:
+  workflow_dispatch:
+
+jobs:
+  ipa:
+    runs-on: macos-latest
+    steps:
+      - name: Get hu4a1ra files
+        uses: actions/checkout@v4
+
+      - name: Download official Metrolist v14.0.0 IPA
+        run: |
+          curl -L --fail -o Metrolist.ipa https://github.com/MetrolistGroup/Metrolist/releases/download/v14.0.0/Metrolist.ipa
+          ls -l Metrolist.ipa
+
+      - name: Rename and re-icon
+        run: |
+          set -e
+          rm -rf work && mkdir work && cd work
+          unzip -q ../Metrolist.ipa
+          APP=$(ls -d Payload/*.app | head -1)
+          PL="$APP/Info.plist"
+          B=/usr/libexec/PlistBuddy
+          echo "--- Info.plist before"
+          plutil -p "$PL" | grep -i "name\|icon" || true
+
+          # Name
+          for K in CFBundleDisplayName CFBundleName; do
+            $B -c "Set :$K hu4a1ra" "$PL" 2>/dev/null || $B -c "Add :$K string hu4a1ra" "$PL"
+          done
+          python3 - <<'PY'
+          import glob, subprocess
+          for f in glob.glob('Payload/*.app/*.lproj/InfoPlist.strings'):
+              subprocess.run(['plutil', '-convert', 'xml1', f], check=False)
+              s = open(f, encoding='utf-8', errors='ignore').read().replace('Metrolist', 'hu4a1ra')
+              open(f, 'w', encoding='utf-8').write(s)
+          PY
+
+          # Icon: loose PNG files made from your photo
+          sips -s format png -z 120 120 ../avatar.jpg --out "$APP/hu4a1raIcon60@2x.png"
+          sips -s format png -z 180 180 ../avatar.jpg --out "$APP/hu4a1raIcon60@3x.png"
+          sips -s format png -z 152 152 ../avatar.jpg --out "$APP/hu4a1raIcon76@2x~ipad.png"
+          sips -s format png -z 167 167 ../avatar.jpg --out "$APP/hu4a1raIcon83.5@2x~ipad.png"
+
+          for K in CFBundleIconName CFBundleIcons CFBundleIcons~ipad; do
+            $B -c "Delete :$K" "$PL" 2>/dev/null || true
+          done
+          $B -c "Add :CFBundleIcons dict" "$PL"
+          $B -c "Add :CFBundleIcons:CFBundlePrimaryIcon dict" "$PL"
+          $B -c "Add :CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconFiles array" "$PL"
+          $B -c "Add :CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconFiles:0 string hu4a1raIcon60" "$PL"
+          $B -c "Add :CFBundleIcons~ipad dict" "$PL"
+          $B -c "Add :CFBundleIcons~ipad:CFBundlePrimaryIcon dict" "$PL"
+          $B -c "Add :CFBundleIcons~ipad:CFBundlePrimaryIcon:CFBundleIconFiles array" "$PL"
+          $B -c "Add :CFBundleIcons~ipad:CFBundlePrimaryIcon:CFBundleIconFiles:0 string hu4a1raIcon60" "$PL"
+          $B -c "Add :CFBundleIcons~ipad:CFBundlePrimaryIcon:CFBundleIconFiles:1 string hu4a1raIcon76" "$PL"
+          $B -c "Add :CFBundleIcons~ipad:CFBundlePrimaryIcon:CFBundleIconFiles:2 string hu4a1raIcon83.5" "$PL"
+
+          echo "--- Info.plist after"
+          plutil -p "$PL" | grep -i "name\|icon" || true
+
+          zip -qry ../hu4a1ra.ipa Payload
+          ls -l ../hu4a1ra.ipa
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: hu4a1ra-ipa
+          path: hu4a1ra.ipa
