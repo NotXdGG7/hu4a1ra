@@ -41,7 +41,7 @@ jobs:
         working-directory: src
         run: |
           chmod +x gradlew
-          ./gradlew --console=plain :androidApp:assembleFossDebug -x lint
+          ./gradlew --console=plain :androidApp:assembleStandardDebug -x lint
 
       - uses: actions/upload-artifact@v4
         with:
