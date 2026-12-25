@@ -27,15 +27,9 @@ def replace_once(old_text, new_text):
     return fn
 
 
-# 1. App id suffix and launcher label (debug build, signed with the fixed key)
-def gradle(s):
-    s = replace_once('applicationIdSuffix = ".debug"', 'applicationIdSuffix = ".hu4a1ra"')(s)
-    s = replace_once('manifestPlaceholders["appLabel"] = "Metrolist KMP Debug"', 'manifestPlaceholders["appLabel"] = "hu4a1ra"')(s)
-    return s
-
-
-edit("androidApp/build.gradle.kts", gradle, "app id and launcher name")
-
+# Keep the upstream ".debug" applicationIdSuffix unchanged so existing debug installs
+# retain the same Android package identity. The visible launcher name is changed below
+# through the app_name_debug resource.
 # 2. Visible English strings: Metrolist -> hu4a1ra (credits and links are handled separately)
 def strings(s):
     out = []
