@@ -82,8 +82,16 @@ def about_screen(s):
 
 edit("shared/src/commonMain/kotlin/com/metrolist/shared/ui/screens/AboutScreen.kt", about_screen, "hide empty About sections")
 
-# 3. iPhone home screen name (the bundle id stays the same so the build checks pass)
-edit("iosApp/Configuration/Info.plist", lambda s: s.replace("Metrolist", "hu4a1ra"), "iPhone app name")
+# 3. iPhone home screen name. Keep bundle ID, app group and URL schemes unchanged.
+def product_name(s):
+    return replace_once("PRODUCT_NAME = Metrolist", "PRODUCT_NAME = hu4a1ra")(s)
+
+edit("iosApp/Configuration/Config.xcconfig", product_name, "iPhone app name")
+
+def display_name(s):
+    return replace_once("<string>Metrolist</string>", "<string>hu4a1ra</string>")(s)
+
+edit("iosApp/Configuration/Info.plist", display_name, "iPhone display name")
 
 # 4. App icon: your photo
 shutil.copyfile(own / "icon1024.png", src / "iosApp/Assets.xcassets/AppIcon.appiconset/AppIcon.png")
