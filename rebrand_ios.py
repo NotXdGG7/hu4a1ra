@@ -8,6 +8,14 @@ src = Path(sys.argv[1])
 own = Path(sys.argv[2])
 
 
+def replace_once(old_text, new_text):
+    def fn(s):
+        if s.count(old_text) != 1:
+            sys.exit(f"REBRAND FAILED: expected exactly one match of: {old_text[:60]}")
+        return s.replace(old_text, new_text)
+    return fn
+
+
 def edit(path, fn, label):
     p = src / path
     old = p.read_text(encoding="utf-8")
