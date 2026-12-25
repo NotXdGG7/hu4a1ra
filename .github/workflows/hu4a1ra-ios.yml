@@ -17,11 +17,11 @@ jobs:
         with:
           path: own
 
-      - name: Get Metrolist v14.0.0 source
+      - name: Get Metrolist v14.2.0 source
         uses: actions/checkout@v4
         with:
           repository: MetrolistGroup/Metrolist
-          ref: v14.0.0
+          ref: v14.2.0
           path: src
           submodules: recursive
 
@@ -37,9 +37,9 @@ jobs:
       - name: Rebrand to hu4a1ra
         run: python3 own/rebrand_ios.py src own
 
-      - name: Lower minimum iOS to 15.0
+      - name: Verify iOS 15 deployment target
         run: |
-          sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = 17.0/IPHONEOS_DEPLOYMENT_TARGET = 15.0/' src/iosApp/Configuration/Config.xcconfig
+          grep -q '^IPHONEOS_DEPLOYMENT_TARGET = 15.0$' src/iosApp/Configuration/Config.xcconfig
           grep IPHONEOS_DEPLOYMENT_TARGET src/iosApp/Configuration/Config.xcconfig
 
       - name: Show Xcode
